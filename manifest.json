@@ -1,0 +1,15 @@
+{
+  "name": "ตารางนิสิตทันตแพทย์",
+  "short_name": "ตารางทันตะ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#10383a",
+  "theme_color": "#00d2be",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2818/2818318.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
