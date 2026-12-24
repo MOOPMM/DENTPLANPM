@@ -1,0 +1,1231 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ตารางนิสิตทันตแพทย์</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* กำหนดตัวแปรสีหลักและธีมการ์ตูนสีเขียวเข้มตัดเทอร์ควอยซ์ */
+  :root {
+    --bg: #10383a;
+    --card: #fff;
+    --ink: #14282b;
+    --mute: #4d656a;
+    --line: #14282b;
+    --teal: #00d2be;
+    --on: #05302c;
+    --warn: #b91c1c;
+    color-scheme: light;
+    box-sizing: border-box;
+    padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: radial-gradient(rgba(255, 255, 255, 0.12) 3px, transparent 4px) 0 0 / 28px 28px, var(--bg);
+    color: var(--ink);
+    font: 16px/1.6 "Mali", "IBM Plex Sans Thai", sans-serif;
+    min-height: 100vh;
+  }
+
+  main {
+    max-width: 36rem;
+    margin: auto;
+    padding: 1rem 1rem 3rem;
+  }
+
+  /* หัวข้อหลักและหัวข้อย่อยทรงแคปซูล */
+  h1 {
+    font-size: 1.6rem;
+    margin: 0.4rem 0 0.2rem;
+    font-style: normal;
+    text-align: center;
+    border: 0;
+    color: #fff;
+  }
+
+  h2 {
+    font-size: 1.05rem;
+    margin: 1.6rem 0 0.6rem;
+    background: var(--teal);
+    color: var(--on) !important;
+    display: inline-block;
+    border: 3px solid var(--line);
+    border-radius: 99px;
+    padding: 0.15rem 1rem;
+    box-shadow: 0 3px 0 #04191a;
+  }
+
+  /* การ์ดรายการและข้อความ */
+  .row {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    color: var(--ink);
+    border: 3px solid var(--line);
+    border-radius: 18px;
+    padding: 0.65rem 0.85rem;
+    margin: 0.45rem 0;
+    box-shadow: 0 4px 0 #04191a;
+    flex-wrap: wrap;
+  }
+
+  .row > div {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  small {
+    color: var(--mute);
+    display: block;
+    font-size: 0.85rem;
+  }
+
+  .hot {
+    color: var(--warn);
+    font-weight: 600;
+  }
+
+  /* ข้อความสีขาวบนพื้นหลังเข้ม */
+  main > h1,
+  #alerts:not(:has(.row)),
+  #all:not(:has(.row)),
+  #dayList > small,
+  #att:not(:has(.row)),
+  #month,
+  main > small,
+  main > label,
+  .nav,
+  #reqs > small {
+    color: #fff;
+  }
+
+  #sync {
+    text-align: center;
+    margin-bottom: 0.5rem;
+    color: #aef7ef;
+  }
+
+  /* ฟอร์มและปุ่มกดสไตล์การ์ตูนยุบตัวได้ */
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: var(--ink);
+    background: var(--card);
+    border: 3px solid var(--line);
+    border-radius: 18px;
+    padding: 0.5rem 0.7rem;
+    min-width: 0;
+  }
+
+  input:not([type="checkbox"]),
+  select,
+  textarea {
+    width: 100%;
+    margin: 0.3rem 0;
+  }
+
+  label {
+    display: block;
+    margin: 0.3rem 0;
+  }
+
+  label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  input[type="checkbox"] {
+    width: 1.2rem;
+    height: 1.2rem;
+    accent-color: var(--teal);
+    cursor: pointer;
+  }
+
+  button {
+    cursor: pointer;
+    box-shadow: 0 4px 0 #04191a;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    font-weight: 600;
+  }
+
+  button:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: none;
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  button.main {
+    background: var(--teal);
+    color: var(--on);
+    border: 3px solid var(--line);
+    border-radius: 99px;
+    font-weight: 700;
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.65rem;
+  }
+
+  button.secondary {
+    background: #fff;
+    color: var(--ink);
+    border-radius: 99px;
+    padding: 0.55rem;
+    width: 100%;
+    margin-top: 0.4rem;
+  }
+
+  /* แถบปุ่มสำรอง/นำเข้าข้อมูล */
+  .backup-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+  }
+
+  /* แถบความคืบหน้า */
+  progress {
+    width: 100%;
+    height: 0.85rem;
+    accent-color: #008c7f;
+    margin-top: 0.35rem;
+    border-radius: 99px;
+  }
+
+  /* ปฏิทินรายเดือน */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0.4rem 0 0.6rem;
+    gap: 0.5rem;
+  }
+
+  #cal {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+    text-align: center;
+  }
+
+  #cal > small {
+    color: #fff;
+    font-weight: 600;
+    padding-bottom: 0.2rem;
+  }
+
+  #cal button {
+    padding: 0.25rem 0.1rem;
+    min-height: 3.4rem;
+    line-height: 1.25;
+    border-width: 2px;
+    border-radius: 12px;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    font-size: 0.85rem;
+  }
+
+  #cal button[aria-pressed="true"] {
+    border: 3px solid var(--teal);
+    background: #e6fffa;
+  }
+
+  #cal button.today {
+    font-weight: 700;
+    color: #008c7f;
+    text-decoration: underline;
+  }
+
+  #cal i,
+  #legend span {
+    display: block;
+    font-style: normal;
+    font-size: 0.68rem;
+    border-radius: 4px;
+    margin: 2px 1px 0;
+    padding: 1px 3px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 600;
+    max-width: 100%;
+  }
+
+  #legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0.6rem 0;
+  }
+
+  /* แถบปุ่มลัดชื่อวิชา */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.3rem 0;
+  }
+
+  .chips button {
+    padding: 0.25rem 0.65rem;
+    font-size: 0.85rem;
+    border-radius: 99px;
+    box-shadow: 0 2px 0 #04191a;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-group button {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.85rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 0 #04191a;
+  }
+
+  /* ภาพ SVG ด้านบน */
+  .car {
+    display: block;
+    width: 78%;
+    max-width: 240px;
+    margin: 0 auto 0.2rem;
+    height: auto;
+  }
+
+  .status-msg {
+    margin-top: 0.4rem;
+    font-weight: 600;
+    color: #aef7ef !important;
+    min-height: 1.4rem;
+  }
+</style>
+</head>
+<body>
+<main>
+  <!-- ภาพประกอบ SVG รถสีเทอร์ควอยซ์ -->
+  <svg class="car" viewBox="0 0 200 80" aria-hidden="true">
+    <g stroke="#04191a" stroke-width="3" stroke-linejoin="round">
+      <path fill="#c5ccd1" d="M8 16h22v10H8zM16 26l6 20h16l-10-20z"/>
+      <path fill="#00d2be" d="M20 58q0-18 30-20l26-4q8-20 30-14l8 18q55 6 72 20l4 10H22z"/>
+      <circle cx="102" cy="28" r="12" fill="#fff"/>
+      <path fill="#14282b" d="M102 24h12v8h-12z"/>
+      <g fill="#222">
+        <circle cx="50" cy="60" r="17"/>
+        <circle cx="154" cy="60" r="17"/>
+      </g>
+      <g fill="#fff">
+        <circle cx="50" cy="60" r="6"/>
+        <circle cx="154" cy="60" r="6"/>
+      </g>
+    </g>
+  </svg>
+
+  <h1>ตารางนิสิตทันตแพทย์</h1>
+  <small id="sync" role="status">💾 บันทึกข้อมูลอัตโนมัติในเครื่องนี้</small>
+
+  <!-- ส่วนที่ 1: แจ้งเตือนและตรวจสอบเวลาชน -->
+  <h2>ต้องเตรียมตอนนี้</h2>
+  <div id="clash"></div>
+  <div id="alerts"></div>
+
+  <!-- ส่วนที่ 2: เช็กเข้าเรียน 80% -->
+  <h2>เช็กเข้าเรียน (เกณฑ์ 80%)</h2>
+  <div id="att"></div>
+
+  <!-- ส่วนที่ 3: ปฏิทินรายเดือน -->
+  <h2>ปฏิทิน</h2>
+  <div class="nav">
+    <button id="prev" aria-label="เดือนก่อน">‹</button>
+    <strong id="month"></strong>
+    <button id="nextM" aria-label="เดือนถัดไป">›</button>
+  </div>
+  <div id="cal"></div>
+  <div id="legend"></div>
+  <div id="dayList"></div>
+
+  <!-- ส่วนที่ 4: ฟอร์มเพิ่ม/แก้ไขรายการ -->
+  <h2>เพิ่มเรียน สอบ หรืองาน</h2>
+  <select id="type" aria-label="ประเภท">
+    <option value="class">เรียน (เตือนก่อน 1 วัน)</option>
+    <option value="exam">สอบ (เตือนก่อน 5 และ 3 วัน)</option>
+    <option value="work">งาน (เตือนก่อน 2 วัน)</option>
+  </select>
+  <div id="names" class="chips"></div>
+  <input id="name" placeholder="ชื่อวิชาหรืองาน" aria-label="ชื่อวิชาหรืองาน">
+  <input id="when" type="datetime-local" aria-label="วันและเวลา (งานใช้เวลากำหนดส่ง)">
+  <label>เวลาเลิกเรียนหรือเลิกสอบ
+    <input id="end" type="time">
+  </label>
+  <textarea id="note" rows="3" placeholder="รายละเอียด เช่น สิ่งที่ต้องส่ง ห้องเรียน หัวข้อสอบ" aria-label="รายละเอียด"></textarea>
+  <label>
+    <input id="weekly" type="checkbox"> ซ้ำทุกสัปดาห์ 16 ครั้ง
+  </label>
+  <button class="main" id="add">เพิ่มรายการ</button>
+  <button class="secondary" id="cancelEdit" hidden>ยกเลิกการแก้ไข</button>
+  <small id="msg" class="status-msg" role="status"></small>
+
+  <!-- ส่วนที่ 5: รายการทั้งหมด & ส่งออกปฏิทิน & สำรองข้อมูล -->
+  <h2>รายการทั้งหมด</h2>
+  <div id="all"></div>
+  <button class="main" id="ics" hidden>ส่งออกไปปฏิทินมือถือ (.ics)</button>
+
+  <div class="backup-bar">
+    <button class="secondary" id="exportJson">📤 สำรองข้อมูล (.json)</button>
+    <button class="secondary" id="importJsonBtn">📥 นำเข้าข้อมูล (.json)</button>
+  </div>
+  <input type="file" id="importJsonFile" accept="application/json,.json" hidden>
+  <small id="backupMsg" class="status-msg" role="status"></small>
+
+  <!-- ส่วนที่ 6: งานคนไข้ (นับเป็นซี่) -->
+  <h2>งานคนไข้ (นับเป็นซี่)</h2>
+  <div id="reqs"></div>
+  <select id="reqGroup" aria-label="เกณฑ์ของ">
+    <option>ศปท.</option>
+    <option>มอ.</option>
+  </select>
+  <div id="subjChips" class="chips"></div>
+  <input id="reqSubj" list="subjs" placeholder="รายวิชา" aria-label="รายวิชาของเกณฑ์">
+  <datalist id="subjs"></datalist>
+  <input id="reqProc" list="procs" placeholder="ประเภทงาน เช่น อุดฟัน" aria-label="ประเภทงานของเกณฑ์">
+  <input id="reqMin" type="number" min="0" placeholder="ขั้นต่ำกี่ซี่ (ตามเกณฑ์คณะ)" aria-label="จำนวนขั้นต่ำ">
+  <button class="main" id="addReq">ตั้งเกณฑ์ขั้นต่ำ</button>
+  <button class="secondary" id="cancelReqEdit" hidden>ยกเลิกการแก้ไขเกณฑ์</button>
+  <datalist id="procs"></datalist>
+</main>
+
+<script>
+  const KEY = 'dentPlan';
+  const $ = id => document.getElementById(id);
+
+  // โครงสร้างข้อมูลหลัก
+  let S = { items: [], req: [], teeth: {} };
+
+  /**
+   * โหลดข้อมูลจาก localStorage อย่างปลอดภัย
+   */
+  function loadLocal() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY));
+      if (saved && typeof saved === 'object') {
+        S = {
+          items: Array.isArray(saved.items) ? saved.items : [],
+          req: Array.isArray(saved.req) ? saved.req : [],
+          teeth: saved.teeth && typeof saved.teeth === 'object' ? saved.teeth : {},
+          cases: saved.cases,
+          ts: saved.ts
+        };
+      }
+    } catch (e) {
+      console.error('ไม่สามารถโหลดข้อมูลจาก localStorage ได้:', e);
+    }
+
+    // แปลงข้อมูลรูปแบบเก่า (cases) มาเป็น teeth ถ้ามี
+    if (!S.teeth) S.teeth = {};
+    if (Array.isArray(S.cases)) {
+      for (const c of S.cases) {
+        if (c.done === c.total) {
+          S.teeth[c.proc] = (S.teeth[c.proc] || 0) + 1;
+        }
+      }
+      delete S.cases;
+      save();
+    }
+  }
+
+  /**
+   * บันทึกข้อมูลลง localStorage และอัปเดตสถานะ
+   */
+  function save() {
+    S.ts = Date.now();
+    try {
+      localStorage.setItem(KEY, JSON.stringify(S));
+      const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      $('sync').textContent = `✅ บันทึกข้อมูลในเครื่องแล้ว (${nowStr} น.)`;
+    } catch (e) {
+      $('sync').textContent = '⚠️ พื้นที่จัดเก็บเต็มหรือบันทึกไม่สำเร็จ';
+    }
+  }
+
+  const LEAD = { class: [1], exam: [5, 3], work: [2] };
+  const LABEL = { class: 'เรียน', exam: 'สอบ', work: 'งาน' };
+  const PURPLE = ['#5b21b6', '#c4b5fd', '#9333ea', '#e9d5ff', '#7e22ce', '#a78bfa', '#4c1d95', '#d8b4fe'];
+  const LIGHT = ['#c4b5fd', '#e9d5ff', '#a78bfa', '#d8b4fe'];
+
+  const day = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const hm = d => d.toTimeString().slice(0, 5);
+  const num = x => +x.toFixed(1);
+  const left = d => Math.round((day(d) - day(new Date())) / 864e5);
+  const fmt = d => d.toLocaleString('th-TH', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+  function next(i) {
+    const d = new Date(i.when);
+    if (i.weekly) {
+      let n = 1;
+      while (d < new Date() && n < 16) {
+        d.setDate(d.getDate() + 7);
+        n++;
+      }
+    }
+    return d;
+  }
+
+  function hours(i) {
+    if (!i.end) return 1;
+    const [h, m] = i.end.split(':');
+    const d = new Date(i.when);
+    const x = (+h * 60 + +m - d.getHours() * 60 - d.getMinutes()) / 60;
+    return x > 0 ? x : 1;
+  }
+
+  const sessions = i => Array.from({ length: i.weekly ? 16 : 1 }, (_, n) => {
+    const d = new Date(i.when);
+    d.setDate(d.getDate() + n * 7);
+    return d;
+  });
+
+  function on(d) {
+    return S.items.filter(i => {
+      const s = new Date(i.when);
+      const n = Math.round((d - day(s)) / 864e5);
+      return i.weekly ? n >= 0 && n < 112 && n % 7 === 0 : n === 0;
+    });
+  }
+
+  /**
+   * สร้างแถวการ์ดแสดงผลมาตรฐาน
+   */
+  function row(box, title, sub, hot, buttons) {
+    const r = document.createElement('div');
+    r.className = 'row';
+
+    const t = document.createElement('div');
+    t.textContent = title;
+
+    const s = document.createElement('small');
+    s.textContent = sub;
+    if (hot) s.className = 'hot';
+    t.append(s);
+    r.append(t);
+
+    if (buttons && buttons.length) {
+      const bg = document.createElement('div');
+      bg.className = 'btn-group';
+      for (const [label, fn] of buttons) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.onclick = fn;
+        bg.append(b);
+      }
+      r.append(bg);
+    }
+
+    box.append(r);
+    return t;
+  }
+
+  function paint(e, i) {
+    const classNames = [...new Set(S.items.filter(x => x.type === 'class').map(x => x.name))];
+    const c = i.type === 'exam'
+      ? '#c81e1e'
+      : i.type === 'work'
+        ? '#ffd60a'
+        : PURPLE[Math.max(0, classNames.indexOf(i.name)) % PURPLE.length];
+    e.style.background = c;
+    e.style.color = i.type === 'work' || LIGHT.includes(c) ? '#1a1030' : '#fff';
+  }
+
+  function legend() {
+    $('legend').textContent = '';
+    const seen = new Set();
+    const list = [
+      { type: 'exam', name: 'สอบ' },
+      { type: 'work', name: 'ส่งงาน' },
+      ...S.items.filter(x => x.type === 'class')
+    ];
+    for (const i of list) {
+      if (seen.has(i.type + i.name)) continue;
+      seen.add(i.type + i.name);
+      const e = document.createElement('span');
+      e.textContent = i.name;
+      paint(e, i);
+      $('legend').append(e);
+    }
+  }
+
+  function session(box, i, d, head) {
+    const k = day(d).toDateString();
+    const v = (i.att || {})[k];
+    const set = x => () => {
+      i.att = i.att || {};
+      if (v === x) delete i.att[k];
+      else i.att[k] = x;
+      save();
+      render();
+    };
+    const timeText = hm(new Date(i.when)) + (i.end ? '–' + i.end : ' (ไม่มีเวลาเลิก คิด 1 ชม.)');
+    row(
+      box,
+      i.name + (i.note ? '\n' + i.note : ''),
+      `${head} · ${timeText}`,
+      false,
+      [
+        [(v === 'a' ? '✅' : '⬜') + ' เรียน', set('a')],
+        [(v === 'l' ? '✅' : '⬜') + ' ลา', set('l')]
+      ]
+    );
+  }
+
+  /**
+   * ตรวจจับเวลาเรียนหรือสอบที่ชนกันในแต่ละวัน
+   */
+  function overlap(d) {
+    const L = on(d)
+      .filter(i => i.type !== 'work')
+      .map(i => {
+        const t = new Date(i.when);
+        const a = t.getHours() * 60 + t.getMinutes();
+        return { i, a, b: a + hours(i) * 60 };
+      });
+    const out = [];
+    out.total = 0;
+    L.forEach((x, n) => {
+      L.slice(n + 1).forEach(y => {
+        if (x.a < y.b && y.a < x.b) {
+          const h = (Math.min(x.b, y.b) - Math.max(x.a, y.a)) / 60;
+          out.total += h;
+          out.push(
+            `ชน ${num(h)} ชม. · ${x.i.name} (${hm(new Date(x.i.when))}${x.i.end ? '–' + x.i.end : ''}) ชนกับ ${y.i.name} (${hm(new Date(y.i.when))}${y.i.end ? '–' + y.i.end : ''})`
+          );
+        }
+      });
+    });
+    return out;
+  }
+
+  function clashes() {
+    const box = $('clash');
+    box.textContent = '';
+    let sum = 0;
+    for (let n = 0; n < 112; n++) {
+      const d = day(new Date());
+      d.setDate(d.getDate() + n);
+      const found = overlap(d);
+      sum += found.total || 0;
+      for (const text of found) {
+        row(
+          box,
+          '⚠️ เวลาชนกัน ' + d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' }),
+          text,
+          true,
+          []
+        );
+      }
+    }
+    if (sum > 0) {
+      row(box, `รวมเวลาที่ชนกัน ${num(sum)} ชม.`, 'นับตั้งแต่วันนี้ไป 16 สัปดาห์', true, []);
+    }
+  }
+
+  let attDay;
+  function attendance() {
+    const box = $('att');
+    box.textContent = '';
+    const C = S.items.filter(i => i.type === 'class');
+
+    for (const name of new Set(C.map(i => i.name))) {
+      let total = 0, a = 0, l = 0;
+      for (const i of C.filter(i => i.name === name)) {
+        for (const d of sessions(i)) {
+          const h = hours(i);
+          const v = (i.att || {})[day(d).toDateString()];
+          total += h;
+          if (v === 'a') a += h;
+          else if (v === 'l') l += h;
+        }
+      }
+      const bad = l > total * 0.2 + 1e-9;
+      const ok = a >= total * 0.8 - 1e-9;
+      const pct = total > 0 ? Math.round((a / total) * 100) : 0;
+      const statusText = bad
+        ? 'ไม่ถึง 80% แล้ว'
+        : ok
+          ? 'ผ่าน 80% แล้ว'
+          : `ยังไม่ครบ 80% · ลาได้อีก ${num(Math.max(0, total * 0.2 - l))} ชม.`;
+      const t = row(
+        box,
+        name,
+        `เข้าแล้ว ${num(a)} จาก ${num(total)} ชม. (${pct}%) · ลา ${num(l)} ชม. · ${statusText}`,
+        bad,
+        []
+      );
+      const g = document.createElement('progress');
+      g.max = total || 1;
+      g.value = a;
+      t.append(g);
+    }
+
+    if (!C.length) {
+      box.textContent = 'เพิ่มตารางเรียนก่อน ระบบจะคำนวณให้';
+      return;
+    }
+
+    const days = [...new Set(C.flatMap(i => sessions(i).map(d => +day(d))))].sort((a, b) => a - b);
+    if (days.length) {
+      if (!days.includes(attDay)) {
+        attDay = days.filter(t => t <= +day(new Date())).pop() ?? days[0];
+      }
+      const k = days.indexOf(attDay);
+      const d = new Date(attDay);
+      const nav = document.createElement('div');
+      nav.className = 'nav';
+
+      const btn = (label, n) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.disabled = days[n] === undefined;
+        b.onclick = () => {
+          attDay = days[n];
+          attendance();
+        };
+        return b;
+      };
+
+      const t = document.createElement('strong');
+      t.textContent = d.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
+      nav.append(btn('‹ ก่อนหน้า', k - 1), t, btn('ถัดไป ›', k + 1));
+      box.append(nav);
+
+      for (const i of on(d).filter(i => i.type === 'class')) {
+        session(box, i, d, t.textContent);
+      }
+    }
+  }
+
+  function freeTime(box, d, head) {
+    const busy = on(d)
+      .filter(i => i.type !== 'work')
+      .map(i => {
+        const t = new Date(i.when);
+        const a = t.getHours() * 60 + t.getMinutes();
+        return [a, a + hours(i) * 60];
+      })
+      .sort((a, b) => a[0] - b[0]);
+
+    const clock = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.round(m % 60)).padStart(2, '0');
+    const free = [];
+    let at = 480; // 08:00
+    let sum = 0;
+
+    for (const [a, b] of [...busy, [720, 780], [1080, 1080]].sort((x, y) => x[0] - y[0])) {
+      const end = Math.min(a, 1080); // 18:00
+      if (end > at) {
+        free.push(clock(at) + '–' + clock(end));
+        sum += (end - at) / 60;
+      }
+      at = Math.max(at, b);
+    }
+
+    row(
+      box,
+      '🟢 เวลาว่าง ' + head,
+      free.length ? `${free.join(', ')} (รวม ${num(sum)} ชม.)` : 'ไม่มีเวลาว่าง',
+      false,
+      []
+    );
+    row(
+      box,
+      '🍚 กินข้าว 12:00–13:00',
+      busy.some(([a, b]) => a < 780 && b > 720) ? 'มีเรียนหรือสอบคร่อมเวลานี้' : 'พักได้',
+      false,
+      []
+    );
+  }
+
+  let view = day(new Date());
+  let picked = day(new Date());
+  view.setDate(1);
+
+  function calendar() {
+    legend();
+    $('cal').textContent = $('dayList').textContent = '';
+    $('month').textContent = view.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+
+    for (const h of ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส']) {
+      const e = document.createElement('small');
+      e.textContent = h;
+      $('cal').append(e);
+    }
+
+    for (let k = 0; k < view.getDay(); k++) {
+      $('cal').append(document.createElement('span'));
+    }
+
+    const last = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+    for (let n = 1; n <= last; n++) {
+      const d = new Date(view.getFullYear(), view.getMonth(), n);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = n;
+      if (+d === +day(new Date())) b.className = 'today';
+      b.setAttribute('aria-pressed', +d === +picked);
+
+      const L = on(d);
+      for (const i of L) {
+        const m = document.createElement('i');
+        m.textContent = i.type === 'class' ? i.name : LABEL[i.type];
+        paint(m, i);
+        b.append(m);
+      }
+      if (overlap(d).length) {
+        const w = document.createElement('span');
+        w.textContent = '⚠️';
+        w.style.fontSize = '0.7rem';
+        b.append(w);
+      }
+      b.onclick = () => {
+        picked = d;
+        calendar();
+      };
+      $('cal').append(b);
+    }
+
+    const L = on(picked);
+    const head = picked.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long' });
+    for (const i of L) {
+      if (i.type === 'class') {
+        session($('dayList'), i, picked, head);
+      } else {
+        row(
+          $('dayList'),
+          `${LABEL[i.type]}: ${i.name}${i.note ? '\n' + i.note : ''}`,
+          `${head} · ${hm(new Date(i.when))}${i.end ? '–' + i.end : ''}`,
+          false,
+          []
+        );
+      }
+    }
+    freeTime($('dayList'), picked, head);
+    if (!L.length) {
+      const e = document.createElement('small');
+      e.textContent = head + ': ไม่มีรายการ';
+      $('dayList').append(e);
+    }
+  }
+
+  $('prev').onclick = () => {
+    view.setMonth(view.getMonth() - 1);
+    calendar();
+  };
+  $('nextM').onclick = () => {
+    view.setMonth(view.getMonth() + 1);
+    calendar();
+  };
+
+  function names() {
+    const box = $('names');
+    box.textContent = '';
+    for (const n of new Set(S.items.map(i => i.name))) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = '+ ' + n;
+      b.onclick = () => {
+        $('name').value = n;
+      };
+      box.append(b);
+    }
+  }
+
+  function requirements() {
+    S.req = S.req || [];
+    $('reqs').textContent = $('procs').textContent = '';
+    $('subjs').textContent = $('subjChips').textContent = '';
+
+    for (const p of new Set([...S.req.map(r => r.proc), ...Object.keys(S.teeth)])) {
+      const o = document.createElement('option');
+      o.value = p;
+      $('procs').append(o);
+    }
+
+    for (const v of new Set(S.req.map(r => r.s).filter(Boolean))) {
+      const o = document.createElement('option');
+      o.value = v;
+      $('subjs').append(o);
+
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = '+ ' + v;
+      b.onclick = () => {
+        $('reqSubj').value = v;
+      };
+      $('subjChips').append(b);
+    }
+
+    for (const group of ['ศปท.', 'มอ.']) {
+      const L = S.req.filter(r => (r.g || 'มอ.') === group);
+      const met = L.filter(r => (S.teeth[r.proc] || 0) >= r.min).length;
+      const h = document.createElement('h2');
+      h.textContent = `ขั้นต่ำ ${group}` + (L.length ? ` · ผ่าน ${met} จาก ${L.length} ประเภท` : '');
+      h.style.marginTop = '1rem';
+      $('reqs').append(h);
+
+      if (!L.length) {
+        const e = document.createElement('small');
+        e.textContent = 'ยังไม่ได้ตั้งเกณฑ์';
+        e.style.color = '#fff';
+        $('reqs').append(e);
+        continue;
+      }
+
+      let last;
+      for (const r of [...L].sort((a, b) => (a.s || '').localeCompare(b.s || '', 'th'))) {
+        if (last !== (r.s || '')) {
+          last = r.s || '';
+          const e = document.createElement('strong');
+          e.textContent = '📘 ' + (last || 'ไม่ระบุรายวิชา');
+          e.style.cssText = 'display:block;color:#fff;margin-top:0.8rem';
+          $('reqs').append(e);
+        }
+        const n = S.teeth[r.proc] || 0;
+        const ok = n >= r.min;
+        const t = row(
+          $('reqs'),
+          r.proc,
+          `${ok ? 'ผ่านขั้นต่ำแล้ว' : 'ยังไม่ผ่าน ขาดอีก ' + (r.min - n) + ' ซี่'} (ทำแล้ว ${n} จาก ${r.min})`,
+          !ok,
+          [
+            ['− ลด', () => {
+              const v = (S.teeth[r.proc] || 0) - 1;
+              if (v > 0) S.teeth[r.proc] = v;
+              else delete S.teeth[r.proc];
+              save();
+              render();
+            }],
+            ['+ เพิ่ม 1 ซี่', () => {
+              S.teeth[r.proc] = (S.teeth[r.proc] || 0) + 1;
+              save();
+              render();
+            }],
+            ['แก้ไข', () => editReq(r)]
+          ]
+        );
+        t.style.flexBasis = '100%';
+        const g = document.createElement('progress');
+        g.max = r.min;
+        g.value = Math.min(n, r.min);
+        t.append(g);
+      }
+    }
+  }
+
+  let editing = null;
+  function edit(i) {
+    editing = i;
+    $('type').value = i.type;
+    $('name').value = i.name;
+    $('when').value = i.when;
+    $('note').value = i.note || '';
+    $('end').value = i.end || '';
+    $('weekly').checked = !!i.weekly;
+    $('add').textContent = 'บันทึกการแก้ไข';
+    $('cancelEdit').hidden = false;
+    $('type').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  $('cancelEdit').onclick = () => {
+    editing = null;
+    $('add').textContent = 'เพิ่มรายการ';
+    $('cancelEdit').hidden = true;
+    $('name').value = $('note').value = $('end').value = '';
+    $('weekly').checked = false;
+    $('msg').textContent = '';
+  };
+
+  $('add').onclick = () => {
+    const name = $('name').value.trim();
+    const when = $('when').value;
+    if (!name || !when) {
+      $('msg').textContent = '⚠️ กรุณากรอกชื่อและวันเวลาก่อน';
+      return;
+    }
+    if ($('type').value === 'class' && $('end').value && !($('end').value > when.slice(11))) {
+      $('msg').textContent = '⚠️ ใส่เวลาเลิกเรียนให้หลังเวลาเริ่ม';
+      return;
+    }
+    if ($('type').value === 'class' && !$('end').value) {
+      $('msg').textContent = '⚠️ กรุณาใส่เวลาเลิกเรียน';
+      return;
+    }
+
+    const data = {
+      type: $('type').value,
+      name,
+      when,
+      end: $('end').value,
+      note: $('note').value.trim(),
+      weekly: $('weekly').checked
+    };
+
+    if (editing && S.items.includes(editing)) {
+      Object.assign(editing, data);
+    } else {
+      S.items.push({ ...data, id: Date.now() });
+    }
+
+    editing = null;
+    $('add').textContent = 'เพิ่มรายการ';
+    $('cancelEdit').hidden = true;
+    $('note').value = $('end').value = $('name').value = '';
+    $('weekly').checked = false;
+    $('msg').textContent = '✅ บันทึกรายการแล้ว';
+    save();
+    render();
+  };
+
+  let editingReq = null;
+  function editReq(r) {
+    editingReq = r;
+    $('reqGroup').value = r.g || 'มอ.';
+    $('reqSubj').value = r.s || '';
+    $('reqProc').value = r.proc;
+    $('reqMin').value = r.min;
+    $('addReq').textContent = 'บันทึกการแก้ไขเกณฑ์';
+    $('cancelReqEdit').hidden = false;
+    $('reqGroup').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  $('cancelReqEdit').onclick = () => {
+    editingReq = null;
+    $('addReq').textContent = 'ตั้งเกณฑ์ขั้นต่ำ';
+    $('cancelReqEdit').hidden = true;
+    $('reqProc').value = $('reqMin').value = '';
+  };
+
+  $('addReq').onclick = () => {
+    const proc = $('reqProc').value.trim();
+    const minVal = $('reqMin').value;
+    const min = Math.floor(+minVal);
+    const old = editingReq;
+
+    if (!proc || minVal === '' || !(min > 0 || (old && min === 0))) return;
+
+    if (old) {
+      S.req = S.req.filter(r => r !== old);
+      if (
+        old.proc !== proc &&
+        !S.req.some(r => r.proc === old.proc) &&
+        S.teeth[old.proc] !== undefined &&
+        S.teeth[proc] === undefined
+      ) {
+        S.teeth[proc] = S.teeth[old.proc];
+        delete S.teeth[old.proc];
+      }
+      editingReq = null;
+      $('addReq').textContent = 'ตั้งเกณฑ์ขั้นต่ำ';
+      $('cancelReqEdit').hidden = true;
+
+      if (min === 0) {
+        $('reqProc').value = $('reqMin').value = $('reqSubj').value = '';
+        save();
+        render();
+        return;
+      }
+    }
+
+    const g = $('reqGroup').value;
+    S.req = S.req.filter(r => r.proc !== proc || (r.g || 'มอ.') !== g);
+    S.req.push({ g, proc, min, s: $('reqSubj').value.trim() });
+    $('reqProc').value = $('reqMin').value = '';
+    save();
+    render();
+  };
+
+  /**
+   * แสดงผลทั้งหมดบนหน้าจอ
+   */
+  function render() {
+    for (const id of ['alerts', 'all']) $(id).textContent = '';
+    const list = S.items.map(i => ({ i, d: next(i) })).sort((a, b) => a.d - b.d);
+
+    for (const { i, d } of list) {
+      const n = left(d);
+      const past = d < new Date();
+      const title = `${LABEL[i.type]}: ${i.name}${i.note ? '\n' + i.note : ''}`;
+      const whenText = n < 0 ? 'ผ่านมาแล้ว' : n === 0 ? 'วันนี้' : n === 1 ? 'พรุ่งนี้' : `อีก ${n} วัน`;
+
+      if (!past && n <= LEAD[i.type][0]) {
+        row($('alerts'), title, `${whenText} · ${fmt(d)}`, true, []);
+      } else if (past && i.type === 'work') {
+        row($('alerts'), title, `เลยกำหนดส่ง · ${fmt(d)}`, true, []);
+      }
+
+      row(
+        $('all'),
+        title,
+        `${fmt(d)} · ${whenText}`,
+        false,
+        [
+          ['แก้ไข', () => edit(i)],
+          [
+            i.type === 'work' ? 'เสร็จ' : 'ลบ',
+            () => {
+              const idx = S.items.indexOf(i);
+              if (idx > -1) S.items.splice(idx, 1);
+              save();
+              render();
+            }
+          ]
+        ]
+      );
+    }
+
+    if (!$('alerts').children.length) $('alerts').textContent = 'ยังไม่มีเรื่องที่ถึงกำหนดเตือน';
+    if (!list.length) $('all').textContent = 'ยังไม่มีรายการ เพิ่มจากช่องด้านบน';
+
+    $('ics').hidden = !list.length;
+
+    names();
+    calendar();
+    clashes();
+    attendance();
+    requirements();
+  }
+
+  /**
+   * ดาวน์โหลดไฟล์ผ่าน Blob (Standalone)
+   */
+  function downloadFile(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // ส่งออกปฏิทิน (.ics) พร้อมการแจ้งเตือน VALARM
+  const stamp = d => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const esc = s => String(s || '').replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n');
+
+  $('ics').onclick = () => {
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//dent-plan//TH'];
+    for (const i of S.items) {
+      const title = esc(`${LABEL[i.type]}: ${i.name}`);
+      const desc = esc(i.note || '');
+      const durMin = i.end ? Math.round(hours(i) * 60) : 60;
+      L.push(
+        'BEGIN:VEVENT',
+        `UID:${i.id}@dent-plan`,
+        `DTSTAMP:${stamp(new Date())}`,
+        `DTSTART:${stamp(new Date(i.when))}`,
+        `DURATION:PT${durMin}M`,
+        `SUMMARY:${title}`
+      );
+      if (desc) L.push(`DESCRIPTION:${desc}`);
+      if (i.weekly) L.push('RRULE:FREQ=WEEKLY;COUNT=16');
+      for (const n of LEAD[i.type]) {
+        L.push(
+          'BEGIN:VALARM',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${title}`,
+          `TRIGGER:-P${n}D`,
+          'END:VALARM'
+        );
+      }
+      L.push('END:VEVENT');
+    }
+    L.push('END:VCALENDAR');
+
+    try {
+      downloadFile('dent-schedule.ics', L.join('\r\n'), 'text/calendar;charset=utf-8');
+      $('backupMsg').textContent = '✅ ดาวน์โหลด dent-schedule.ics สำเร็จแล้ว';
+    } catch (e) {
+      $('backupMsg').textContent = '⚠️ ไม่สามารถดาวน์โหลดไฟล์ได้';
+    }
+  };
+
+  // สำรองข้อมูล (.json)
+  $('exportJson').onclick = () => {
+    try {
+      const dateStr = new Date().toISOString().slice(0, 10);
+      downloadFile(`dent-backup-${dateStr}.json`, JSON.stringify(S, null, 2), 'application/json;charset=utf-8');
+      $('backupMsg').textContent = '✅ สำรองข้อมูล (.json) เรียบร้อยแล้ว';
+    } catch (e) {
+      $('backupMsg').textContent = '⚠️ สำรองข้อมูลไม่สำเร็จ';
+    }
+  };
+
+  // นำเข้าข้อมูล (.json)
+  $('importJsonBtn').onclick = () => {
+    $('importJsonFile').click();
+  };
+
+  $('importJsonFile').onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed || typeof parsed !== 'object') throw new Error('รูปแบบไฟล์ไม่ถูกต้อง');
+        S = {
+          items: Array.isArray(parsed.items) ? parsed.items : [],
+          req: Array.isArray(parsed.req) ? parsed.req : [],
+          teeth: parsed.teeth && typeof parsed.teeth === 'object' ? parsed.teeth : {}
+        };
+        editing = editingReq = null;
+        $('add').textContent = 'เพิ่มรายการ';
+        $('cancelEdit').hidden = true;
+        $('addReq').textContent = 'ตั้งเกณฑ์ขั้นต่ำ';
+        $('cancelReqEdit').hidden = true;
+        save();
+        render();
+        $('backupMsg').textContent = '✅ นำเข้าข้อมูลสำเร็จแล้ว';
+      } catch (err) {
+        $('backupMsg').textContent = '⚠️ ไฟล์ไม่ถูกต้อง ไม่สามารถนำเข้าได้';
+      } finally {
+        e.target.value = '';
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  };
+
+  // เริ่มทำงาน
+  loadLocal();
+  render();
+</script>
+</body>
+</html>
